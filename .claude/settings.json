@@ -7,7 +7,15 @@
       "Bash(npm run lint:md *)",
       "Bash(npm run lint:text *)",
       "Bash(npm run lint:docs *)",
-      "Bash(aws sts get-caller-identity *)"
+      "Bash(aws sts get-caller-identity *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr diff *)"
+    ],
+    "deny": [
+      "Bash(gh pr merge *)"
     ],
     "ask": [
       "Bash(terraform apply *)",

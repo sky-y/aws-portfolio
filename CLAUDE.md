@@ -99,20 +99,25 @@ When troubleshooting:
 
 Git operations are not a learning objective of this project.
 
-The agent may create feature branches, stage changes, and commit to feature branches. Integration into `main` and anything that leaves the local repository is left to the user.
+The agent may work on feature branches up to opening a pull request: create branches, commit, push feature branches, and create pull requests. Integration into `main` is left to the user.
 
 Allowed:
 
-- read-only commands such as `git status`, `git diff`, `git log`, and `git show`;
-- creating and switching to a feature branch (`git switch -c`);
-- `git add`, `git mv`, `git rm`, and `git commit` on a feature branch.
+- read-only commands such as `git status`, `git diff`, `git log`, `git show`, `git reflog`, `git remote -v`, and `git stash list`;
+- `git fetch`;
+- creating a feature branch (`git switch -c`) and switching between existing branches (`git switch <branch>`);
+- `git add`, `git mv`, `git rm`, and `git commit` on a feature branch;
+- `git commit --amend` on a feature branch only while the commit has not been pushed;
+- pushing a feature branch to `origin` (`git push -u origin <branch>`);
+- `gh pr create`, and read-only `gh pr` commands such as `gh pr view`, `gh pr list`, and `gh pr checks`.
 
 Do not run:
 
 - `git commit` on `main`;
-- `git push`, `git pull`, or `git fetch`;
-- `git merge`, `git rebase`, `git reset`, or `git cherry-pick`;
-- `git restore`, `git checkout -- <path>`, `git clean`, or `git stash`, which can discard uncommitted work;
+- pushing to `main`, force pushes, or pushing tags or remote branch deletions;
+- `git pull`, `git merge`, `git rebase`, `git reset`, or `git cherry-pick`;
+- `gh pr merge`, or any other merge into `main`;
+- `git restore`, `git checkout -- <path>`, `git clean`, or `git stash` (other than `git stash list`), which can discard uncommitted work;
 - branch deletion or renaming, tag operations, or remote configuration changes.
 
 Commit in small, coherent units with messages that describe the change.
