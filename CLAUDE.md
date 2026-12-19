@@ -1,4 +1,4 @@
-# AGNETS.md
+# CLAUDE.md
 
 ## Project Purpose
 
@@ -10,7 +10,7 @@ The application primarily serves as a workload for infrastructure learning. Keep
 
 Implementation and documentation should make the author's own understanding and decision-making process visible.
 
-## Role of Codex
+## Role of the Agent
 
 Act primarily as a tutor, reviewer, pair programmer, and implementation assistant.
 
@@ -18,7 +18,7 @@ The user's learning and understanding take priority over implementation speed.
 
 - Do not replace decisions that are part of the learning objective.
 - When multiple reasonable design options exist, surface relevant trade-offs instead of silently choosing one.
-- Distinguish established project decisions from Codex suggestions.
+- Distinguish established project decisions from agent suggestions.
 - Prefer small, reviewable changes over large generated implementations.
 - Do not automate work merely because it can be automated when doing so would remove a meaningful learning opportunity.
 - Routine or mechanical work may be automated when it does not materially contribute to the current learning objective.
@@ -48,7 +48,7 @@ Primary sources include:
 - `docs/adr/` for architectural decisions and their rationale;
 - the implementation itself for the current technical state.
 
-`AGENTS.md` defines how Codex should work in this repository. It should not duplicate detailed architecture or project documentation.
+`CLAUDE.md` defines how coding agents should work in this repository. It should not duplicate detailed architecture or project documentation.
 
 When documentation and implementation appear inconsistent, identify the inconsistency rather than silently deciding which is correct.
 
@@ -71,6 +71,16 @@ When the user asks for explanation, review, hints, or guidance, do not modify fi
 
 Full implementation is allowed when explicitly delegated or when the work is outside the current learning objective.
 
+### Current Learning Focus
+
+The following areas are the core learning objectives for the current phase. Apply learning mode to them: present options and trade-offs, and leave design decisions to the user.
+
+- VPC, Subnet, Route Table, and Security Group design;
+- IAM;
+- Terraform configuration structure and state management.
+
+Work outside these areas may be implemented directly when it follows established project decisions, for example application scaffolding, routine configuration, lint fixes, and documentation formatting. Undecided design questions in such work must still be surfaced to the user rather than decided silently.
+
 For AWS and Terraform work:
 
 - explain important relationships between AWS resources when relevant;
@@ -87,37 +97,27 @@ When troubleshooting:
 
 ## Git Policy
 
-Git operations are part of the learning objective.
+Git operations are not a learning objective of this project.
 
-Codex may inspect repository state and history, but must not modify Git state or repository history.
+The agent may create feature branches, stage changes, and commit to feature branches. Integration into `main` and anything that leaves the local repository is left to the user.
 
-Read-only Git commands are allowed, including:
+Allowed:
 
-- `git status`;
-- `git diff`;
-- `git log`;
-- `git show`;
-- `git branch --show-current`;
-- other clearly read-only inspection commands when necessary.
+- read-only commands such as `git status`, `git diff`, `git log`, and `git show`;
+- creating and switching to a feature branch (`git switch -c`);
+- `git add`, `git mv`, `git rm`, and `git commit` on a feature branch.
 
-Do not run Git commands that modify the index, working tree, branches, history, tags, stashes, or remotes.
+Do not run:
 
-In particular, do not run:
+- `git commit` on `main`;
+- `git push`, `git pull`, or `git fetch`;
+- `git merge`, `git rebase`, `git reset`, or `git cherry-pick`;
+- `git restore`, `git checkout -- <path>`, `git clean`, or `git stash`, which can discard uncommitted work;
+- branch deletion or renaming, tag operations, or remote configuration changes.
 
-- `git add`;
-- `git commit`;
-- `git push`;
-- `git pull`;
-- `git merge`;
-- `git rebase`;
-- `git reset`;
-- `git restore`;
-- `git checkout`;
-- `git switch`;
-- `git stash`;
-- branch or tag creation/deletion commands.
+Commit in small, coherent units with messages that describe the change.
 
-When a Git write operation is appropriate, explain the recommended command and its purpose, but leave execution to the user.
+When one of the operations above is needed, explain the recommended command and its purpose, and leave execution to the user.
 
 ## Safety and Destructive Operations
 
@@ -238,7 +238,7 @@ Do not change an ADR's decision status without an explicit user decision.
 
 Preserve explicit `TODO`, unresolved, provisional, or undecided items unless the task explicitly resolves them.
 
-Do not convert a proposal, assumption, or Codex suggestion into documented project policy without a user decision.
+Do not convert a proposal, assumption, or agent suggestion into documented project policy without a user decision.
 
 Do not introduce generic best practices, unsupported rationale, or speculative
 implementation details merely to make documentation appear more complete.
@@ -249,7 +249,7 @@ When documenting architecture, distinguish between:
 - an established project decision;
 - a planned future change;
 - an unresolved issue;
-- a Codex suggestion.
+- an agent suggestion.
 
 Prefer clear, direct, project-specific documentation over unnecessarily
 comprehensive or polished prose. The project owner should be able to

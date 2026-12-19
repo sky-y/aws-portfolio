@@ -18,7 +18,7 @@ This skill is a workflow for creating, substantially updating, or reviewing
 project documentation.
 
 The authoritative documentation rules are defined in
-`docs/documentation-policy.md`. Follow the repository `AGENTS.md` as well.
+`docs/documentation-policy.md`. Follow the repository `CLAUDE.md` as well.
 
 Do not treat this skill as an independent source of architectural decisions.
 
@@ -53,9 +53,9 @@ Use the following precedence when determining what may be documented:
 3. Existing authoritative project documentation.
 4. Current implementation, for claims about what is actually implemented.
 5. Provisional plans or explicit TODOs.
-6. Codex suggestions.
+6. Agent suggestions.
 
-A Codex suggestion is not a project decision.
+An agent suggestion is not a project decision.
 
 If authoritative sources conflict, do not silently reconcile them. Identify the
 conflict and preserve the distinction unless the task explicitly resolves it.
@@ -70,7 +70,7 @@ Before making substantial documentation changes, read:
 docs/documentation-policy.md
 ```
 
-Also follow the repository-level `AGENTS.md`.
+Also follow the repository-level `CLAUDE.md`.
 
 ### 2. Identify the Document's Responsibility
 
@@ -98,7 +98,7 @@ Depending on the task, this may include:
 * `README.md`
 * `docs/roadmap.md`
 * relevant files under `docs/adr/`
-* `AGENTS.md`
+* `CLAUDE.md`
 * relevant source code or configuration
 * existing explicit TODOs
 
@@ -113,7 +113,7 @@ they belong to:
 * **Established decision** — explicitly decided and documented.
 * **Planned change** — intended for a future phase.
 * **Unresolved issue** — not yet decided.
-* **Codex suggestion** — a proposal only.
+* **Agent suggestion** — a proposal only.
 
 Do not blur these categories in the resulting documentation.
 
@@ -193,7 +193,7 @@ proposed text and answer these questions:
    made?
 2. Did it resolve any TODO or unresolved issue by assumption?
 3. Did it add rationale that is not supported by an existing decision?
-4. Did it convert a Codex suggestion or general best practice into project
+4. Did it convert an agent suggestion or general best practice into project
    policy?
 5. Did it describe planned functionality as already implemented?
 6. Did it make the project appear more mature or complete than the repository
@@ -241,7 +241,7 @@ Do not present unchanged proposals as newly accepted decisions.
 
 ## Boundaries
 
-This skill does not authorize Codex to:
+This skill does not authorize the agent to:
 
 * decide architecture on behalf of the project owner;
 * change project policy;
