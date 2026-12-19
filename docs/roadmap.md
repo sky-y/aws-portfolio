@@ -123,6 +123,7 @@ RDS for MySQL
 - EC2への直接SSH accessは原則として使用しない
 - EC2管理にはSystems Manager Session Managerを使用する
 - NAT Gatewayは必要なときに作成し、不要時には削除できる運用とする
+- 使用しない間、EC2を停止する。NAT Gatewayがない間のEC2管理の扱いは [ADR-0001](adr/0001-ec2-management-access-without-permanent-nat.md) を参照
 - EC2 Security GroupのoutboundはAll trafficを許可する
 - Network ACLはAWS defaultのAllow Allを維持する
 - RailsはEC2へ直接installする
