@@ -132,11 +132,11 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 ### Tools
 
 - ChatGPT: 調査、学習、設計検討、レビュー、限定的なコード生成
-- Codex: コードベースの調査、レビュー、学習支援、限定的な実装支援
+- Claude Code: コードベースの調査、レビュー、学習支援、実装支援
 
 ### Agent Instructions
 
-Codexを含むコーディングエージェントの詳細な行動規範と権限制御については、[AGENTS.md](./AGENTS.md) を参照。
+コーディングエージェントの詳細な行動規範と権限制御については、[CLAUDE.md](./CLAUDE.md) を参照。
 
 > TODO: Public化前に、実際の開発でのAI利用実績をもとに、人間とAIの責任分界を整理する。
 
@@ -146,7 +146,7 @@ Codexを含むコーディングエージェントの詳細な行動規範と権
 
 ## Documentation
 
-- [AGENTS.md](./AGENTS.md)
+- [CLAUDE.md](./CLAUDE.md)
 
 > TODO: ドキュメントが揃った段階で索引として整理する。
 >

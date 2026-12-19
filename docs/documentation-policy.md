@@ -30,7 +30,7 @@ Public化に伴う英語版の作成・翻訳・同期方法については、�
 - ToolやAI agentが直接利用することを主目的とする文書
 - 既に英語で運用することをProject decisionとして決定している文書
 
-`AGENTS.md` はこの例外に含まれる。
+`CLAUDE.md` はこの例外に含まれる。
 
 ## Technical Terminology
 
@@ -77,7 +77,7 @@ Documentationに記載された主要な設計判断について、Project owner
 
 ## Use of AI
 
-ChatGPT、CodexなどのAIは、Documentationの作成・整理・レビューを補助するために利用できる。
+ChatGPT、Claude CodeなどのAIは、Documentationの作成・整理・レビューを補助するために利用できる。
 
 ただし、AIはProject ownerの設計判断を代替しない。
 
@@ -189,7 +189,7 @@ Documentationを大きく変更する前に、関連する既存文書を確認�
 - `README.md`
 - `docs/roadmap.md`
 - `docs/adr/`
-- `AGENTS.md`
+- `CLAUDE.md`
 - その他のProject policy
 
 Projectの方針変更によって複数文書へ影響する場合は、影響範囲を確認したうえで更新する。
