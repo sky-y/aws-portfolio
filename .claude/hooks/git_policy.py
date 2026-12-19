@@ -37,6 +37,7 @@ GIT_INVOCATION = re.compile(
     """,
     re.VERBOSE,
 )
+REDIRECTION = re.compile(r"^\d*[<>]")
 
 
 def deny(reason: str) -> None:
@@ -101,7 +102,8 @@ def check_push(words: list[str], branch: str) -> str | None:
 
 def check(sub: str, args: str, branch: str, cwd: str | None) -> str | None:
     """Return a denial reason, or None when the command is allowed."""
-    words = args.split()
+    # Drop shell redirections such as `2>&1` (captured as `2>`) or `> out`.
+    words = [w for w in args.split() if not REDIRECTION.match(w)]
 
     if sub in READ_ONLY:
         return None
