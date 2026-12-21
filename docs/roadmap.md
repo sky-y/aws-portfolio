@@ -2,50 +2,23 @@
 
 ## Overview
 
-このRoadmapは、本Projectを基本的なAWS構成から、Containerization、CI/CD、Observabilityを備えた構成へ段階的に発展させるための学習計画を示す。
+このRoadmapは、本Projectで構築するAWS構成の範囲と、今後の発展の方向性を示す。
 
 本Projectの主目的は、AWS、Terraform、Docker、CI/CD、ObservabilityなどのInfrastructure / Cloud技術を、設計・構築・運用を通して理解することである。
 
-完成形を最初から構築するのではなく、各Phaseで学習対象を限定し、前のPhaseで理解した構成を次のPhaseで改善する。
-
-基本的な進行は以下とする。
-
-1. AWSの基本構成を理解し、Infrastructure as Codeで再現する
-2. ContainerizationとCI/CDを設計する
-3. 設計した構成を実装・自動化する
-4. 構築したSystemを観測・運用・改善する
+本Projectでは、まずALB、EC2、RDSを用いた基本的なWeb Application構成をTerraformで構築する。その後、ContainerizationとCI/CD、運用とObservabilityへと構成を発展させる。
 
 重要なArchitecture Decisionとその理由は、必要に応じてADRへ記録する。
 
-## Roadmap Overview
-
-| Phase   | Theme                                     | Goal                                                |
-| ------- | ----------------------------------------- | --------------------------------------------------- |
-| Phase 0 | AWS Fundamentals + IaC Fundamentals       | AWSの基本構成をManagement Consoleで理解し、同等構成をTerraformで再現する |
-| Phase 1 | Containerization and CI/CD Design         | ContainerizationとCI/CDを導入した次のArchitectureを設計する      |
-| Phase 2 | Containerization and CI/CD Implementation | Phase 1で設計したArchitectureをIaCを含めて実装する                |
-| Phase 3 | Operations and Observability              | 構築したSystemを観測・運用・改善できる状態へ発展させる                      |
-
-各Phaseはrelease scheduleではなく、学習範囲を明確にするための境界である。
-
-学習結果や設計判断によって、将来Phaseの詳細は変更する可能性がある。
-
 ---
 
-## Phase 0 — AWS Fundamentals + IaC Fundamentals
+## Current Scope — AWS Fundamentals + IaC Fundamentals
 
 ### Goal
 
-典型的なWeb ApplicationをAWS上で構築し、主要なAWS resourceの役割と通信経路を理解する。
+典型的なWeb ApplicationをAWS上にTerraformで構築し、主要なAWS resourceの役割と通信経路を理解する。
 
-同じ基本Architectureを、以下の順序で構築する。
-
-1. AWS Management Consoleを使用して手動で構築する
-2. 構成と通信経路を確認する
-3. 構築したresourceを削除する
-4. 同等の構成をTerraformで再構築する
-
-最初からTerraformだけを使用するのではなく、AWS resource自体を理解したうえでInfrastructure as Codeへ移行する。
+Management Consoleによる手動構築は行わず、最初からTerraformで構築する。
 
 ### Learning Objectives
 
@@ -65,7 +38,7 @@
 
 ### Architecture
 
-Phase 0では、Rails APIをAWS上で動作させる。
+Rails APIをAWS上で動作させる。
 
 主要な構成要素は以下とする。
 
@@ -128,23 +101,22 @@ RDS for MySQL
 - Network ACLはAWS defaultのAllow Allを維持する
 - RailsはEC2へ直接installする
 - Application deploymentは手動で行う
-- Phase 0ではContainerizationを行わない
+- Containerizationは行わない
 
 ### Infrastructure as Code
 
-Management Consoleによる構築を完了した後、同等のAWS構成をTerraformで再構築する。
+AWS構成はTerraformで構築する。
 
-Phase 0におけるTerraformの主目的は、高度なTerraform architectureを作ることではない。
+ここでのTerraformの主目的は、高度なTerraform architectureを作ることではない。
 
-Management Consoleで理解したAWS resourceと、Terraform上のresource definitionを対応付けて理解することを目的とする。
+AWS resourceと、Terraform上のresource definitionを対応付けて理解することを目的とする。
 
 Terraform stateはS3で管理する。
 
 ### Deliverables
 
 - AWS Architecture Diagram
-- Management Consoleで構築したAWS environment
-- Terraformで再構築した同等のAWS environment
+- Terraformで構築したAWS environment
 - AWS上で動作するRails API
 - HTTPS endpoint
 - Terraform source code
@@ -153,7 +125,7 @@ Terraform stateはS3で管理する。
 
 ### Out of Scope
 
-Phase 0では以下を対象外とする。
+以下は対象外とし、今後の発展で扱う。
 
 - DockerによるApplication deployment
 - Amazon ECR
@@ -166,11 +138,9 @@ Phase 0では以下を対象外とする。
 - SLI / SLO
 - Formal Incident Management
 
-これらは後続Phaseで扱う。
+### Completion Criteria
 
-### Exit Criteria
-
-Phase 0は、少なくとも以下を説明・実行できる状態になった時点で完了とする。
+少なくとも以下を説明・実行できる状態になった時点で完了とする。
 
 - 主要なAWS resourceの役割を説明できる
 - InternetからApplicationまでの通信経路を説明できる
@@ -178,22 +148,24 @@ Phase 0は、少なくとも以下を説明・実行できる状態になった�
 - EC2からRDSまでの通信経路を説明できる
 - Public / Private Subnetの配置理由を説明できる
 - Route TableとSecurity Groupが通信に与える影響を説明できる
-- Management Consoleから基本構成を構築できる
-- Terraformで同等構成を再現できる
+- Terraformで構成を構築・再現できる
 - Rails APIをAWS上で公開できる
 
 ---
 
-## Phase 1 — Containerization and CI/CD Design
+## Future Development
 
-### Goal
+上記の構成を基盤として、以下の方向へ発展させる。
 
-Phase 0のEC2への直接deploymentから、
-ContainerizationとCI/CDを利用するArchitectureへ移行する。
+具体的な構成は、学習結果や設計判断によって変更する可能性がある。
 
-Phase 1では、実装よりも設計と意思決定を中心とする。
+### Containerization and CI/CD
 
-Phase 0のdeployment modelでは
+EC2への直接deploymentから、ContainerizationとCI/CDを利用するArchitectureへ移行する。
+
+大きなArchitecture変更であるため、実装の前に設計と意思決定を行い、ADRとして記録する。
+
+現在のdeployment modelは以下である。
 
 ```text
 GitHub
@@ -205,8 +177,6 @@ manual deployment
    |
 Rails / Puma
 ```
-
-を、Containerを利用するmodelへ発展させる。
 
 想定する方向性は以下である。
 
@@ -225,107 +195,15 @@ Container Image
   ECS
 ```
 
-### Learning Objectives
+主要候補とするtechnologyは以下である。
 
-- ApplicationをContainer化する際の設計事項を理解する
-- Container imageのlifecycleを理解する
-- ECSでApplicationを実行するためのArchitectureを設計する
-- CIとCDの責務を整理する
-- Application deploymentとInfrastructure provisioningの責務を整理する
-- Terraformで管理するresourceの範囲を設計する
-- 設計判断とtrade-offをADRとして記録する
+- Docker
+- Amazon ECR
+- Amazon ECS
+- Terraform
+- GitHub Actions
 
-### Design Topics
-
-#### Containerization
-
-以下を設計する。
-
-- Dockerfile
-- Container startup process
-- Runtime configuration
-- Environment variables
-- Secrets
-- Database connectivity
-- Database migration
-
-#### ECS
-
-以下を設計する。
-
-- ECSの実行方式
-- Task Definition
-- ECS Service
-- Networking
-- ALB integration
-- Deployment behavior
-
-`TODO`: ECSの具体的な実行方式を比較し、採用方式と理由を決定する。
-
-#### CI
-
-CIの責務を定義する。
-
-候補には以下を含む。
-
-- lint
-- automated test
-- Docker image build
-- image validation
-
-#### CD
-
-Application deploymentのworkflowを設計する。
-
-候補となるflowは以下。
-
-```text
-GitHub
-   |
-   v
-  CI
-   |
-   v
-Docker Build
-   |
-   v
-  ECR
-   |
-   v
-ECS Deployment
-```
-
-以下を検討する。
-
-- deployment trigger
-- image tagging
-- AWS authentication
-- deployment failure handling
-- rollback
-
-#### Infrastructure as Code
-
-TerraformとCI/CD pipelineの責務境界を決定する。
-
-主な検討事項は以下のとおりである。
-
-- Terraformで管理するAWS resource
-- Application deploymentで管理する範囲
-- Infrastructure変更とApplication変更の扱い
-- Terraform configurationの構造
-
-### Deliverables
-
-- Phase 1 Architecture Diagram
-- Containerization design
-- CI/CD flow design
-- Terraform implementation plan
-- Architecture Decision Records
-- 未決定事項を明示した設計Documentation
-
-### TODO
-
-少なくとも以下はPhase 1で検討・決定する。
+設計時に、少なくとも以下を検討・決定する。
 
 - ECSの実行方式
 - Terraform module structure
@@ -337,141 +215,11 @@ TerraformとCI/CD pipelineの責務境界を決定する。
 - Rollback strategy
 - CI/CDとTerraformの責務境界
 
-この一覧はPhase 1開始時に見直す。
+### Operations and Observability
 
-### Exit Criteria
+構築したSystemを、deploy可能な状態から、観測・診断・復旧・改善できる状態へ発展させる。
 
-Phase 1は、少なくとも以下の状態になった時点で完了とする。
-
-- Target Container Architectureが定義されている
-- CI workflowが定義されている
-- CD workflowが定義されている
-- TerraformとApplication deploymentの責務境界が定義されている
-- 主要なArchitecture DecisionがADRとして記録されている
-- Phase 2の実装中に基本Architectureを再設計する必要がない程度まで設計されている
-
----
-
-## Phase 2 — Containerization and CI/CD Implementation
-
-### Goal
-
-Phase 1で設計したArchitectureを実装する。
-
-ApplicationをEC2へ直接配置する方式からContainer-based deploymentへ移行し、InfrastructureとApplication deploymentを再現可能・自動化された状態にする。
-
-### Expected Technologies
-
-現時点では以下を主要候補とする。
-
-- Docker
-- Amazon ECR
-- Amazon ECS
-- Terraform
-- GitHub Actions
-- Application Load Balancer
-- RDS for MySQL
-
-具体的な構成はPhase 1のArchitecture Decisionに従う。
-
-### Target Deployment Flow
-
-現時点で想定する基本flowは以下。
-
-```text
-Developer
-    |
-    v
- GitHub
-    |
-    +----> Lint / Test
-    |
-    +----> Docker Build
-    |
-    v
-   ECR
-    |
-    v
-   ECS
-    |
-    v
-   ALB
-    |
-    v
-Application
-```
-
-### Infrastructure as Code
-
-Phase 2でもTerraformを使用するが、Phase 0とは目的が異なる。
-
-Phase 0では、Management Consoleで理解したAWS FundamentalsをTerraformで再現する。
-
-Phase 2では、Phase 1で設計したContainerizationとCI/CDを含むArchitectureを、Infrastructure as Codeとして実装する。
-
-### Learning Objectives
-
-- Rails ApplicationをDocker imageとして構築する
-- Container imageのbuildとdistributionを理解する
-- ECRを利用する
-- ECSでContainerを実行する
-- ECSとALBを接続する
-- GitHub ActionsによるCIを構築する
-- Application deploymentを自動化する
-- Terraformで必要なAWS resourceを管理する
-- Infrastructure provisioningとApplication deploymentを分離する
-
-### Deliverables
-
-- Dockerized Rails Application
-- ECR image workflow
-- ECS environment
-- Terraform-managed infrastructure
-- GitHub Actions CI
-- Automated deployment workflow
-- 更新されたArchitecture Diagram
-- 必要なADRおよびDocumentation
-
-### Exit Criteria
-
-Phase 2は、少なくとも以下を実現した時点で完了とする。
-
-- Rails ApplicationがContainerとして動作する
-- Container imageをECRで管理できる
-- ApplicationがECS上で動作する
-- ALB経由でApplicationへaccessできる
-- GitHub ActionsによるCIが自動実行される
-- Application deploymentが自動化されている
-- 必要なAWS infrastructureをTerraformから再現できる
-- Phase 0からPhase 2でArchitectureがどのように変化したか説明できる
-- Infrastructure provisioningとApplication deploymentの責務を説明できる
-
----
-
-## Phase 3 — Operations and Observability
-
-### Goal
-
-Phase 2で構築したSystemを、単にdeploy可能な状態から、観測・診断・復旧・改善できる状態へ発展させる。
-
-Phase 3では、新しいdeployment architectureの構築よりも、System運用を中心に学習する。
-
-### Learning Objectives
-
-- MonitoringとObservabilityの違いを理解する
-- ApplicationおよびInfrastructureのMetricsを確認できるようにする
-- Logsを集約し、troubleshootingへ利用する
-- Serviceの正常状態を定義する
-- SLI / SLOの基礎を理解し、実際のSystemへ適用する
-- 異常状態を検知する
-- Incidentを体系的に調査する
-- 復旧手順をDocumentationとして残す
-- Deployment failureへのrollbackを扱う
-- 運用結果をSystem改善へつなげる
-
-### Operational Cycle
-
-Phase 3では以下のcycleを経験することを目標とする。
+以下のcycleを経験することを目標とする。
 
 ```text
 Define expected behavior
@@ -492,9 +240,7 @@ Recover
 Improve
 ```
 
-### Candidate Topics
-
-現時点では以下を候補とする。
+現時点では以下を候補とする。すべてを採用することを前提とはしない。
 
 - CloudWatch Metrics
 - CloudWatch Logs
@@ -510,45 +256,11 @@ Improve
 - Failure simulation
 - Rollback
 
-すべてを採用することを前提とはしない。
+学習目的を満たす最小限のObservability stackは、設計時に決定する。
 
-`TODO`: Phase 3の学習目的を満たす最小限のObservability stackを決定する。
+### Possible Extensions
 
-### Deliverables
-
-候補となる成果物は以下のとおりである。
-
-- Monitoring dashboard
-- Log investigation example
-- Alert configuration
-- SLI / SLO definition
-- Runbook
-- Failure scenario
-- Incident investigation record
-- Operational improvement record
-
-具体的な成果物はPhase 3開始時に決定する。
-
-### Exit Criteria
-
-Phase 3は、少なくとも以下を説明・実行できる状態になった時点で完了とする。
-
-- Applicationのhealthをどのように観測するか説明できる
-- 重要なMetricsを定義できる
-- Logsをtroubleshootingへ利用できる
-- 少なくとも1つの意味のあるSLI / SLOを定義できる
-- Controlled failureを検知できる
-- 障害の調査・復旧手順をDocumentationとして説明できる
-- Rollbackまたはrecovery pathを説明・実行できる
-- 運用結果をもとに少なくとも1つの改善を実施できる
-
----
-
-## Possible Future Extensions
-
-Phase 0からPhase 3までを、本ProjectのCore Roadmapとする。
-
-Core Roadmap完了後、必要に応じてApplication / AI領域への拡張を検討する。
+上記の発展を終えた後、必要に応じてApplication / AI領域への拡張を検討する。
 
 現時点の候補には以下がある。
 
@@ -560,9 +272,7 @@ Core Roadmap完了後、必要に応じてApplication / AI領域への拡張を�
 - AI Application
 - AI Platform / LLMOps concepts
 
-Phase 3まではRailsをApplication frameworkとして使用し、Infrastructure / Cloud / Operationsの学習に集中する。
-
-これらのFuture ExtensionsはCore Roadmapの完了条件には含めない。
+Operations and ObservabilityまではRailsをApplication frameworkとして使用し、Infrastructure / Cloud / Operationsの学習に集中する。
 
 ---
 
@@ -582,13 +292,13 @@ Projectの入口として、以下を扱う。
 
 ### `docs/roadmap.md`
 
-Projectの発展計画として、以下を扱う。
+Projectの構築範囲と発展計画として、以下を扱う。
 
-- Phase scope
+- Scope
 - Learning objectives
 - Planned progression
 - Deliverables
-- Exit criteria
+- Completion criteria
 
 ### `docs/adr/`
 
@@ -606,19 +316,13 @@ Projectの発展計画として、以下を扱う。
 
 ## Roadmap Principles
 
-### Understand Before Automating
-
-AWS resourceを直接理解したうえでInfrastructure as Codeへ移行する。
-
 ### Design Before Implementation
 
 大きなArchitecture変更は、実装する前に設計する。
 
-特にContainerizationとCI/CDはPhase 1で設計し、Phase 2で実装する。
-
 ### Keep the Scope Explicit
 
-各Phaseの学習目的に直接関係しないtechnologyは、意図的に後続Phaseへ延期する。
+学習目的に直接関係しないtechnologyは、意図的に後回しにする。
 
 ### Prefer Explainability Over Feature Count
 
