@@ -8,7 +8,7 @@
 
 ALB、EC2、RDS for MySQLを用いたWebアプリケーション構成を、Terraformで構築する。
 
-> TODO: 構築完了後に、実際に構築・公開した内容（HTTPS endpointでRails APIが動作することなど）の要約を記載する。
+現在構築中である。未記載の内容は [Issues](https://github.com/sky-y/aws-portfolio/issues) で管理している。
 
 ## Architecture
 
@@ -86,17 +86,6 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 
 - [ADR-0001: EC2管理はSession Managerのみとし、NAT Gatewayは作業時のみ作成する](./docs/adr/0001-ec2-management-access-without-permanent-nat.md)
 
-> TODO: 以下の主要な設計判断について、READMEには要約、詳細はADRへのリンクを記載する。
->
-> - Application framework: Rails — アプリケーション実装よりインフラ学習へ集中するため
-> - Operating system: Ubuntu LTS — 既存の運用経験を活用するため
-> - Database: RDS for MySQL — マネージドDBを含む典型的なAWS構成を学習するため
-> - EC2のPrivate Subnet配置
-> - ALBのみ2AZとする構成
-> - ALB → Puma間のHTTP:8080
->
-> TODO: READMEが長くなった場合は、代表的な判断だけを残してADRへ委譲する。
-
 ## Development with AI
 
 ### Principles
@@ -116,60 +105,13 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 
 コーディングエージェントの詳細な行動規範と権限制御については、[CLAUDE.md](./CLAUDE.md) を参照。
 
-> TODO: 公開前に、実際の開発でのAI利用実績をもとに、人間とAIの責任分界を整理する。
-
-## Repository Structure
-
-> TODO: Terraformの構成が確定した段階で実際のtreeに合わせて記述する。
-
 ## Documentation
 
 - [Roadmap](./docs/roadmap.md)
 - [Architecture Decision Records](./docs/adr/)
 - [Documentation Policy](./docs/documentation-policy.md)
+- [Rails APIのローカル起動手順](./app/README.md)
 - [CLAUDE.md](./CLAUDE.md)
-
-## Security
-
-> TODO: 構築完了後に記述する。
->
-> - IAM
-> - Security Groups
-> - Public / Private Network
-> - Secrets Management
-> - Session Manager
-> - TLS
-> - Least Privilege
-
-## Running and Deployment
-
-> TODO: Terraformで再現可能な状態になった段階で記述する。
->
-> - Prerequisites
-> - Local development（現状は [`app/README.md`](./app/README.md) を参照）
-> - Infrastructure provisioning
-> - Application deployment
-> - Required configuration
-
-## Cost
-
-> TODO: 構築完了後に記述する。
->
-> - 主な課金リソース
-> - 想定コスト
-> - 学習環境としてのコスト削減策
-> - NAT Gateway等を常設しない理由
-
-## What This Project Demonstrates
-
-> TODO: 構築完了後に、実際に実装した内容に基づいて記述する。
->
-> - AWS設計・構築
-> - TerraformによるIaC
-> - Security
-> - 運用設計
-> - 技術選定とトレードオフ
-> - AI-assisted developmentを適切に制御する能力
 
 ## Future Work
 
