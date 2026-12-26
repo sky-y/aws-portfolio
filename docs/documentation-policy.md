@@ -141,6 +141,8 @@ TODO: ECSのlaunch modelをPhase 1で比較・決定する。
 
 重要なarchitecture decisionが確定した場合は、必要に応じてADRへ記録する。
 
+記載内容が決まっていない節や、後で行う執筆作業は、文書内の`TODO`ではなくGitHub Issuesで管理する。`README.md`には、中身のない節を見出しだけ残さない。
+
 ## Relationship Between Documents
 
 各Documentationの役割を分離し、同じ情報を不必要に複製しない。
