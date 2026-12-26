@@ -75,3 +75,12 @@ override.tf.json
 # Ignore CLI configuration files
 .terraformrc
 terraform.rc
+
+### Claude Code ###
+
+# Personal settings and notes. These may be symlinks to a private repository,
+# so directory patterns must not end with "/" (which does not match symlinks).
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/handovers
+.claude/plans
