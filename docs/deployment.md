@@ -167,7 +167,7 @@ journalctl -u aws-portfolio -n 50 --no-pager
 
 ## 7. 公開（手元のPC）
 
-ALBを作成し、NAT Gatewayを削除する。`enable_nat` を付けないため、1回のapplyで両方が行われる。
+ALBを作成し、NAT Gatewayを削除する。`enable_nat` を付けないので、1回のapplyで両方が済む。
 
 ```bash
 terraform apply -var enable_alb=true
