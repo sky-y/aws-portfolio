@@ -6,9 +6,27 @@
 
 主な目的は、インフラ・クラウド技術の学習と実践であり、アプリケーション開発自体は主目的ではない。
 
-ALB、EC2、RDS for MySQLを用いたWebアプリケーション構成を、Terraformで構築する。
+ALB、EC2、RDS for MySQLを用いたWebアプリケーション構成をTerraformで構築し、Rails APIをHTTPSで公開した。
 
-現在構築中である。未記載の内容は [Issues](https://github.com/sky-y/aws-portfolio/issues) で管理している。
+- `https://aws-portfolio.solarsolfa.net/up`: Railsのhealth check
+- `https://aws-portfolio.solarsolfa.net/articles`: RDSに保存した記事をJSONで返すAPI
+
+費用を抑えるため、普段はALBを削除し、EC2とRDSを停止している。そのため、上記のURLには確認やデモのときだけアクセスできる。
+
+![ブラウザで/articlesを開き、RDSの記事がJSONで返った画面](./docs/screenshots/browser-articles.png)
+
+| ブラウザからのHTTPS接続 | ALBのhealth check |
+| --- | --- |
+| ![ブラウザで/upを開き、接続が保護されていることを示す画面](./docs/screenshots/browser-up.png) | ![Target GroupでEC2がHealthyになっている画面](./docs/screenshots/target-group-healthy.png) |
+
+## What This Project Demonstrates
+
+- AWSの設計と構築: Public / Private Subnet、Route Table、Security Groupを組み合わせ、InternetからRDSまでの通信経路を必要なものだけに絞った
+- TerraformによるIaC: Management Consoleで手動構築せず、最初からTerraformで構築した。stateとそのロックはS3で管理する
+- Security: SSHのportを開けずにEC2を管理する。パスワードはリポジトリとTerraform stateに残さない
+- 費用を意識した運用: 常時必要ではないNAT GatewayとALBを、変数で作成・削除できるようにした
+- トレードオフの説明: 採用しなかった案とその理由をADRに記録した
+- AIの利用範囲の管理: 人間が判断・実行することと、AIに任せることを分けた
 
 ## Architecture
 
@@ -82,9 +100,117 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 
 ## Key Design Decisions
 
-詳細な判断過程はADRを参照。
+| 判断 | 理由 |
+| --- | --- |
+| Application frameworkはRuby on Rails | 既存の知識を使い、インフラの学習に集中するため |
+| OSはUbuntu LTS | 既存の運用経験を活用するため |
+| DatabaseはRDS for MySQL | マネージドDBを含む典型的なAWS構成を学ぶため |
+| EC2はPrivate Subnetに配置 | Internetから直接アクセスさせず、入口をALBに限定するため |
+| ALBだけを2つのAvailability Zoneに配置 | ALBには2つ以上のAvailability Zoneが必要なため。EC2とRDSは冗長化を目的とせず、1台ずつとする |
+| ALBからPumaまではHTTP（8080番） | TLSの終端と証明書の管理をALBとACMにまとめるため。この区間はVPC内の通信で、暗号化されない |
+
+EC2の管理方法とNAT Gatewayの扱いは、ADRに判断の過程を記録している。
 
 - [ADR-0001: EC2管理はSession Managerのみとし、NAT Gatewayは作業時のみ作成する](./docs/adr/0001-ec2-management-access-without-permanent-nat.md)
+
+## Security
+
+- Network: EC2とRDSはPrivate Subnetに置き、Public IPを付けない
+- Security Group: 受信は、InternetからALBへの443番、ALBからEC2への8080番、EC2からRDSへの3306番だけを許可する。ALB以降はIPアドレスではなくSecurity Groupを参照して相手を限定する
+- TLS: ACMの証明書をALBに設定し、TLS 1.2と1.3だけを受け付ける
+- EC2の管理: Session Managerを使い、SSHのportを開けない。Instance MetadataへのアクセスはIMDSv2だけを許可する
+- IAM: EC2のRoleには、Session Managerに必要な `AmazonSSMManagedInstanceCore` だけを付ける。AWSの操作にはIAM Identity Centerの一時的な認証情報を使い、IAMユーザーのアクセスキーは作らない
+- 秘密情報: RDSの管理ユーザーのパスワードはRDSが生成し、Secrets Managerで管理する。Railsが使うパスワードはEC2の中で生成する。どちらもリポジトリとTerraform stateには残らない
+- Databaseの権限: Railsは管理ユーザーではなく、`app_production` だけを操作できる専用ユーザーで接続する
+- 暗号化: EC2とRDSのストレージを暗号化する
+
+次の点は改善の余地がある。
+
+- 構築作業には `AdministratorAccess` を使っている。必要な権限への絞り込みは行っていない
+- EC2からの送信はすべて許可している
+
+## Cost
+
+東京リージョンの2026年12月時点の単価をもとにした概算で、通信量に応じた料金と税は含まない。
+
+| リソース | 動かし続けた場合（月） | 使わないとき |
+| --- | --- | --- |
+| EC2（t3.small、gp3 20GB） | 約22ドル | 停止する。ストレージの約2ドルが残る |
+| RDS（db.t4g.micro、gp3 20GB） | 約21ドル | 停止する。ストレージの約3ドルが残る |
+| ALB（Public IPv4アドレス2個を含む） | 約25ドル | 削除する |
+| NAT Gateway（Elastic IPを含む） | 約49ドル | 削除する |
+| Hosted Zone、Secrets Manager | 約1ドル | 残す |
+
+すべて動かし続けると月に約118ドルかかる。使わないときに停止・削除すれば、約6ドルまで下がる。
+
+- NAT Gatewayは、EC2で作業するときだけ `enable_nat` で作成する。Railsの応答には使わないため、公開中も不要である
+- ALBは停止できないため、公開するときだけ `enable_alb` で作成する。証明書とHosted Zoneは残すので、DNSの登録をやり直す必要はない
+- AWS Budgetsで月30ドルの予算を設定している
+
+## Running and Deployment
+
+### Prerequisites
+
+- Terraform 1.11以上
+- AWS CLIとSession Manager plugin
+- AWSのprofile（手順では `portfolio-admin` という名前を使う）
+- 委任に使うドメイン
+
+このリポジトリのbucket名とドメイン名は、作者の環境のものである。別の環境で使う場合は、`terraform/backend.tf` と `terraform/dns.tf` の値を変更する。
+
+### Local Development
+
+[`app/README.md`](./app/README.md) を参照。
+
+### Infrastructure Provisioning
+
+Terraform stateを置くS3 bucketは、最初に1回だけ作成する。
+
+```bash
+export AWS_PROFILE=portfolio-admin
+cd terraform/bootstrap
+terraform init
+terraform apply
+```
+
+続けて、ALBとNAT Gatewayを除く環境を構築する。
+
+```bash
+cd ..
+terraform init
+terraform apply
+```
+
+途中でACMが証明書の検証を待つ。その間に、作成されたHosted ZoneのNSレコードを、親ドメインのDNSに登録する。
+
+### Application Deployment
+
+[Railsの手動deploy](./docs/deployment.md) を参照。必要な環境変数、公開、停止の手順も含む。
+
+## Repository Structure
+
+```text
+.
+├── app/                  # Rails API
+├── docs/
+│   ├── adr/              # Architecture Decision Records
+│   ├── architecture/     # 構成図
+│   ├── screenshots/      # 構築結果の画面
+│   ├── deployment.md     # Railsの手動deploy手順
+│   └── roadmap.md        # 構築範囲と今後の発展
+├── terraform/
+│   ├── bootstrap/        # Terraform stateを置くS3 bucket
+│   ├── network.tf        # VPC、Subnet、Route Table
+│   ├── security_groups.tf
+│   ├── nat.tf            # 作業時だけ作成するNAT Gateway
+│   ├── iam.tf            # EC2のIAM Role
+│   ├── ec2.tf
+│   ├── rds.tf
+│   ├── acm.tf            # TLS証明書
+│   ├── alb.tf            # 公開時だけ作成するALB
+│   └── dns.tf            # Hosted ZoneとALBへのレコード
+└── CLAUDE.md             # Coding agentの行動規範
+```
 
 ## Development with AI
 
@@ -95,6 +221,22 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 - 設計判断の主体をAIへ委譲しない
 - AIが生成した内容は、採用前に自身で確認・検証する
 - 状態を変更する操作や重要な実装判断は、人間による明示的な管理のもとで行う
+
+### Responsibilities
+
+Terraformのコードは、学習の中心となる範囲を自分で書き、それ以外はAIに任せて内容を確認した。
+
+| 作業 | 人間 | AI |
+| --- | --- | --- |
+| 設計判断 | 選択肢から決定 | 選択肢とトレードオフの提示 |
+| VPC、Subnet、Route Table、Security Groupのコード | 作成 | レビュー |
+| それ以外のTerraformのコード | 確認 | 作成 |
+| Rails API | 仕様の承認 | 作成、テスト |
+| `terraform plan` | 適用前の確認 | 実行、結果の確認 |
+| `terraform apply` | 実行 | 実行しない |
+| EC2へのdeploy | 実行 | 手順の作成 |
+| Documentation | 確認 | 下書き |
+| Git | `main` へのマージ | feature branchへのcommit、Pull Requestの作成 |
 
 ### Tools
 
@@ -110,6 +252,7 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 - [Roadmap](./docs/roadmap.md)
 - [Architecture Decision Records](./docs/adr/)
 - [Documentation Policy](./docs/documentation-policy.md)
+- [Railsの手動deploy手順](./docs/deployment.md)
 - [Rails APIのローカル起動手順](./app/README.md)
 - [CLAUDE.md](./CLAUDE.md)
 
