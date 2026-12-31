@@ -79,7 +79,7 @@ Determine what kind of information belongs in the target document.
 Use these default responsibilities:
 
 * `README.md`: project overview, usage, current status, and entry points.
-* `docs/roadmap.md`: phase scope, learning objectives, planned progression,
+* `docs/roadmap.md`: project scope, learning objectives, planned progression,
   deliverables, and exit criteria.
 * `docs/adr/`: significant architectural decisions and their rationale.
 * Source-code comments: non-obvious implementation constraints, intent,
@@ -111,7 +111,7 @@ they belong to:
 
 * **Current implementation** — verified in the repository.
 * **Established decision** — explicitly decided and documented.
-* **Planned change** — intended for a future phase.
+* **Planned change** — intended for future development.
 * **Unresolved issue** — not yet decided.
 * **Agent suggestion** — a proposal only.
 
@@ -136,7 +136,7 @@ When useful, make a TODO more precise without resolving it.
 For example:
 
 ```markdown
-TODO: Phase 1でECSのlaunch modelを比較し、採用方式と理由を決定する。
+TODO: Containerizationの設計時にECSのlaunch modelを比較し、採用方式と理由を決定する。
 ```
 
 ### 6. Draft or Edit the Document
@@ -176,7 +176,7 @@ Do not change an ADR's status unless the user explicitly decides to do so.
 
 ### 8. Review Related Documents
 
-If the change affects architecture, phase scope, project policy, or current
+If the change affects architecture, project scope, project policy, or current
 status, inspect related documents for material inconsistencies.
 
 Do not automatically rewrite every related document.

@@ -134,7 +134,7 @@ Documentationを更新した際は、少なくとも以下を確認する。
 例えば
 
 ```markdown
-TODO: ECSのlaunch modelをPhase 1で比較・決定する。
+TODO: ECSのlaunch modelを、Containerizationの設計時に比較・決定する。
 ```
 
 のように、可能であれば「何が未決定なのか」「いつ決定する想定なのか」が分かる形にする。
@@ -161,7 +161,6 @@ Projectの入口として、主に以下を扱う。
 
 Projectの発展計画として、主に以下を扱う。
 
-- Phase definitions
 - Learning objectives
 - Scope / Out of scope
 - Deliverables

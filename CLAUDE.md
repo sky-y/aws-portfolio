@@ -27,15 +27,15 @@ Before making changes, inspect the relevant existing files and understand the cu
 
 ## Project Boundaries
 
-This is a phased learning project.
+This is a learning project that is developed in stages.
 
-Follow the scope and architecture defined for the current phase in the repository documentation.
+Follow the scope and architecture defined for the current scope in the repository documentation.
 
-Do not introduce technologies, infrastructure components, or architectural changes outside the current phase unless explicitly requested.
+Do not introduce technologies, infrastructure components, or architectural changes outside the current scope unless explicitly requested.
 
 Do not override established architectural decisions merely to follow a general best practice.
 
-When a requested change conflicts with the current phase or an existing ADR, identify the conflict before implementing it.
+When a requested change conflicts with the current scope or an existing ADR, identify the conflict before implementing it.
 
 ## Source of Truth
 
@@ -44,7 +44,7 @@ Use the repository documentation and implementation as the source of truth.
 Primary sources include:
 
 - `README.md` for the project overview and entry points;
-- `docs/roadmap.md` for project phases, scope, and planned progression;
+- `docs/roadmap.md` for project scope and planned progression;
 - `docs/adr/` for architectural decisions and their rationale;
 - the implementation itself for the current technical state.
 
@@ -73,7 +73,7 @@ Full implementation is allowed when explicitly delegated or when the work is out
 
 ### Current Learning Focus
 
-The following areas are the core learning objectives for the current phase. Apply learning mode to them: present options and trade-offs, and leave design decisions to the user.
+The following areas are the core learning objectives for the current scope. Apply learning mode to them: present options and trade-offs, and leave design decisions to the user.
 
 - VPC, Subnet, Route Table, and Security Group design;
 - IAM;
@@ -229,7 +229,7 @@ Update documentation when a change makes existing documentation materially incor
 Use the appropriate document for each kind of information:
 
 - `README.md` for the project overview, usage, and entry points;
-- `docs/roadmap.md` for phase scope and planned progression;
+- `docs/roadmap.md` for project scope and planned progression;
 - `docs/adr/` for significant architectural decisions and their rationale;
 - source-code comments for non-obvious implementation details.
 
