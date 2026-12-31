@@ -27,6 +27,13 @@ terraform output -raw db_endpoint
 aws ssm start-session --target "$(terraform output -raw app_instance_id)"
 ```
 
+EC2の起動中にNAT Gatewayを作り直すと、SSM AgentがSession Manager用の接続を張り直さないことがある。その間は `TargetNotConnected` のエラーになる。数分待っても次のコマンドが `connected` を返さないときは、EC2を再起動する。
+
+```bash
+aws ssm get-connection-status --target "$(terraform output -raw app_instance_id)" --query Status --output text
+aws ec2 reboot-instances --instance-ids "$(terraform output -raw app_instance_id)"
+```
+
 以降の2〜6はEC2の中で、rootになって実行する。
 
 ```bash
@@ -121,7 +128,7 @@ bundle install --jobs 2
 set -a
 . /etc/aws-portfolio/app.env
 set +a
-bundle exec rails db:migrate
+bundle exec rails db:migrate db:seed
 bundle exec rails runner 'puts ActiveRecord::Base.connection.select_rows("SELECT CURRENT_USER(), DATABASE(), VERSION()").inspect'
 EOF
 ```
@@ -177,6 +184,26 @@ curl -sSI https://aws-portfolio.solarsolfa.net/up | head -1
 `HTTP/2 200` が返れば、Internetからアクセスできる。
 
 deploy済みの環境を再び公開するときは、手順1のうちEC2とRDSの起動だけを行い、この手順に進む。
+
+## コードの更新
+
+公開したまま更新するときは、`-var enable_alb=true` も付けてNAT Gatewayを作成する。付けないとALBが削除される。
+
+```bash
+terraform apply -var enable_nat=true -var enable_alb=true
+```
+
+EC2に接続し、rootになって実行する。再起動の間、数秒ほど応答が止まる。
+
+```bash
+sudo -u rails -H git -C /opt/aws-portfolio pull
+sudo -u rails -H bash -c 'set -ea; . /etc/aws-portfolio/app.env; cd /opt/aws-portfolio/app; bundle install; bundle exec rails db:migrate db:seed'
+systemctl restart aws-portfolio
+sleep 5
+curl -s -H 'X-Forwarded-Proto: https' http://localhost:8080/articles
+```
+
+記事のJSONが返れば成功。
 
 ## 作業後の停止（手元のPC）
 
