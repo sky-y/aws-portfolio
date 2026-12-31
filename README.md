@@ -109,9 +109,13 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 | ALBだけを2つのAvailability Zoneに配置 | ALBには2つ以上のAvailability Zoneが必要なため。EC2とRDSは冗長化を目的とせず、1台ずつとする |
 | ALBからPumaまではHTTP（8080番） | TLSの終端と証明書の管理をALBとACMにまとめるため。この区間はVPC内の通信で、暗号化されない |
 
-EC2の管理方法とNAT Gatewayの扱いは、ADRに判断の過程を記録している。
+次の判断は、比較した案と理由をADRに記録している。
 
 - [ADR-0001: EC2管理はSession Managerのみとし、NAT Gatewayは作業時のみ作成する](./docs/adr/0001-ec2-management-access-without-permanent-nat.md)
+- [ADR-0002: Terraform stateはS3に置き、S3 native lockingで排他制御する](./docs/adr/0002-terraform-state-in-s3-with-native-locking.md)
+- [ADR-0003: AWSの操作にはIAM Identity Centerを使う](./docs/adr/0003-iam-identity-center-for-aws-access.md)
+- [ADR-0004: RDSの管理パスワードはSecrets Managerで管理し、Railsは専用ユーザーで接続する](./docs/adr/0004-rds-managed-password-and-app-user.md)
+- [ADR-0005: 環境は必要なときだけ公開し、ALBは変数で作成・削除する](./docs/adr/0005-run-environment-on-demand.md)
 
 ## Security
 
