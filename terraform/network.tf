@@ -1,4 +1,4 @@
-# 構成図: docs/architecture/phase-0.png
+# 構成図: docs/architecture/aws-architecture.png
 
 locals {
   subnets = {
