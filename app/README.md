@@ -1,6 +1,6 @@
 # app
 
-Phase 0で使用するRails API（API mode）。
+AWS上で動かすRails API（API mode）。
 
 ## Versions
 

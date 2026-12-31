@@ -30,7 +30,7 @@ ALB、EC2、RDS for MySQLを用いたWebアプリケーション構成をTerrafo
 
 ## Architecture
 
-![Architecture](./docs/architecture/phase-0.png)
+![Architecture](./docs/architecture/aws-architecture.png)
 
 AWSの基本的なネットワーク構成と各サービスの役割を理解するため、
 Application Load Balancer (ALB)、EC2、RDSを用いたWebアプリケーション構成を採用する。
@@ -50,7 +50,7 @@ Application Load Balancer (ALB)、EC2、RDSを用いたWebアプリケーショ�
 VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要素と、
 それらの通信経路を理解することを優先する。
 
-構成図の編集用ファイルは [`docs/architecture/phase-0.drawio`](./docs/architecture/phase-0.drawio) に配置している。
+構成図の編集用ファイルは [`docs/architecture/aws-architecture.drawio`](./docs/architecture/aws-architecture.drawio) に配置している。
 
 ### Scope
 

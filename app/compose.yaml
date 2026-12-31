@@ -1,5 +1,5 @@
 # Local development database only. The application itself runs on the host
-# (Phase 0 does not containerize the application).
+# (the application is not containerized).
 services:
   mysql:
     # Keep the major version aligned with the RDS for MySQL engine version.
