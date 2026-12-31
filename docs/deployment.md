@@ -1,0 +1,178 @@
+# Railsの手動deploy
+
+EC2にRubyとRailsを直接installし、systemdでPumaを起動する手順。
+
+## 1. AWS側の準備（手元のPC）
+
+NAT Gatewayを作成し、EC2とRDSを起動する。
+
+```bash
+cd terraform
+export AWS_PROFILE=portfolio-admin
+terraform apply -var enable_nat=true
+aws ec2 start-instances --instance-ids "$(terraform output -raw app_instance_id)"
+```
+
+RDSを停止しているときだけ、次も実行する。
+
+```bash
+aws rds start-db-instance --db-instance-identifier aws-portfolio
+aws rds wait db-instance-available --db-instance-identifier aws-portfolio
+```
+
+RDSのホスト名を控え、数分待ってからEC2に接続する。
+
+```bash
+terraform output -raw db_endpoint
+aws ssm start-session --target "$(terraform output -raw app_instance_id)"
+```
+
+以降の2〜6はEC2の中で、rootになって実行する。
+
+```bash
+sudo -i
+```
+
+## 2. Rubyのinstall
+
+```bash
+apt-get -o DPkg::Lock::Timeout=300 update
+apt-get -o DPkg::Lock::Timeout=300 install -y \
+  build-essential autoconf pkg-config git \
+  libssl-dev libyaml-dev zlib1g-dev libffi-dev libreadline-dev libgmp-dev \
+  libmysqlclient-dev mysql-client
+```
+
+Ubuntu 24.04のpackageにはRuby 3.4がないため、ruby-buildでsourceからbuildする。
+
+```bash
+git clone --depth 1 https://github.com/rbenv/ruby-build.git /opt/ruby-build
+MAKE_OPTS="-j2" /opt/ruby-build/bin/ruby-build --verbose 3.4.13 /usr/local
+ruby -v
+```
+
+## 3. 実行ユーザーと環境変数
+
+Pumaを動かす専用のユーザーを作る。
+
+```bash
+useradd --system --create-home --shell /usr/sbin/nologin rails
+```
+
+`DB_HOST` には、手順1で控えたRDSのホスト名を入れる。
+
+```bash
+DB_HOST=ここをRDSのホスト名に置き換える
+```
+
+パスワードと `SECRET_KEY_BASE` はEC2の中で生成し、環境変数のファイルだけに保存する。再実行すると値が変わるため、1回だけ実行する。
+
+```bash
+install -d -m 750 -o root -g rails /etc/aws-portfolio
+install -m 640 -o root -g rails /dev/null /etc/aws-portfolio/app.env
+cat > /etc/aws-portfolio/app.env <<EOF
+RAILS_ENV=production
+DB_HOST=$DB_HOST
+APP_DATABASE_PASSWORD=$(openssl rand -hex 24)
+SECRET_KEY_BASE=$(openssl rand -hex 64)
+EOF
+```
+
+## 4. DBユーザーの作成
+
+RDSの管理ユーザー `admin` のパスワードはSecrets Managerにある。**手元のPCの別ターミナル**で取り出し、clipboardにコピーする（WSLの場合）。
+
+```bash
+export AWS_PROFILE=portfolio-admin
+SECRET_ARN=$(aws rds describe-db-instances --db-instance-identifier aws-portfolio \
+  --query 'DBInstances[0].MasterUserSecret.SecretArn' --output text)
+aws secretsmanager get-secret-value --secret-id "$SECRET_ARN" \
+  --query SecretString --output text |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["password"], end="")' | clip.exe
+```
+
+**EC2の中**で次を実行し、`Enter password:` にはコピーした値を貼り付ける。入力した文字は表示されない。
+
+```bash
+. /etc/aws-portfolio/app.env
+mysql -h "$DB_HOST" -u admin -p <<EOF
+CREATE USER 'app'@'%' IDENTIFIED BY '$APP_DATABASE_PASSWORD';
+GRANT ALL PRIVILEGES ON app_production.* TO 'app'@'%';
+SELECT user, host FROM mysql.user WHERE user = 'app';
+EOF
+```
+
+Railsは `app` で接続する。`app` が操作できるのは `app_production` だけである。
+
+## 5. コードの配置とmigration
+
+```bash
+install -d -o rails -g rails /opt/aws-portfolio
+sudo -u rails -H git clone https://github.com/sky-y/aws-portfolio.git /opt/aws-portfolio
+```
+
+```bash
+sudo -u rails -H bash <<'EOF'
+set -euo pipefail
+cd /opt/aws-portfolio/app
+bundle config set --local deployment true
+bundle config set --local without 'development test'
+bundle install --jobs 2
+set -a
+. /etc/aws-portfolio/app.env
+set +a
+bundle exec rails db:migrate
+bundle exec rails runner 'puts ActiveRecord::Base.connection.select_rows("SELECT CURRENT_USER(), DATABASE(), VERSION()").inspect'
+EOF
+```
+
+最後に `app@%`、`app_production`、MySQLのversionが表示されれば、RDSに接続できている。
+
+## 6. systemdへの登録
+
+```bash
+cat > /etc/systemd/system/aws-portfolio.service <<'EOF'
+[Unit]
+Description=aws-portfolio Rails API (Puma)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=rails
+WorkingDirectory=/opt/aws-portfolio/app
+EnvironmentFile=/etc/aws-portfolio/app.env
+ExecStart=/usr/local/bin/bundle exec puma -C config/puma.rb
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable --now aws-portfolio
+```
+
+動作を確認する。
+
+```bash
+sleep 5
+systemctl status aws-portfolio --no-pager
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/up
+```
+
+`active (running)` と `200` が表示されれば成功。起動しないときは、logを確認する。
+
+```bash
+journalctl -u aws-portfolio -n 50 --no-pager
+```
+
+## 作業後の停止（手元のPC）
+
+`terraform apply` は変数を付けずに実行し、NAT Gatewayを削除する。
+
+```bash
+terraform apply
+aws ec2 stop-instances --instance-ids "$(terraform output -raw app_instance_id)"
+aws rds stop-db-instance --db-instance-identifier aws-portfolio
+```
+
+RDSは、停止してから7日たつと自動で起動する。
