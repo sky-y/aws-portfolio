@@ -201,6 +201,7 @@ terraform apply
 │   ├── architecture/     # 構成図
 │   ├── screenshots/      # 構築結果の画面
 │   ├── deployment.md     # Railsの手動deploy手順
+│   ├── rebuild.md        # 環境の全削除と再構築の手順
 │   └── roadmap.md        # 構築範囲と今後の発展
 ├── terraform/
 │   ├── bootstrap/        # Terraform stateを置くS3 bucket
@@ -257,6 +258,7 @@ Terraformのコードは、学習の中心となる範囲を自分で書き、�
 - [Architecture Decision Records](./docs/adr/)
 - [Documentation Policy](./docs/documentation-policy.md)
 - [Railsの手動deploy手順](./docs/deployment.md)
+- [環境の全削除と再構築](./docs/rebuild.md)
 - [Rails APIのローカル起動手順](./app/README.md)
 - [CLAUDE.md](./CLAUDE.md)
 
