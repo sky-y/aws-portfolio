@@ -11,7 +11,7 @@ ALB、EC2、RDS for MySQLを用いたWebアプリケーション構成をTerrafo
 - `https://aws-portfolio.solarsolfa.net/up`: Railsのhealth check
 - `https://aws-portfolio.solarsolfa.net/articles`: RDSに保存した記事をJSONで返すAPI
 
-費用を抑えるため、普段はALBを削除し、EC2とRDSを停止している。そのため、上記のURLには確認やデモのときだけアクセスできる。
+動作を確認した後、費用を最小限にするためAWS環境は削除した。現在、上記のURLにはアクセスできないが、[手順書](./docs/rebuild.md) に従って再構築できる。以下は、公開中に取得した画面である。
 
 ![ブラウザで/articlesを開き、RDSの記事がJSONで返った画面](./docs/screenshots/browser-articles.png)
 
@@ -116,6 +116,7 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 - [ADR-0003: AWSの操作にはIAM Identity Centerを使う](./docs/adr/0003-iam-identity-center-for-aws-access.md)
 - [ADR-0004: RDSの管理パスワードはSecrets Managerで管理し、Railsは専用ユーザーで接続する](./docs/adr/0004-rds-managed-password-and-app-user.md)
 - [ADR-0005: 環境は必要なときだけ公開し、ALBは変数で作成・削除する](./docs/adr/0005-run-environment-on-demand.md)
+- [ADR-0006: 動作確認後はAWS環境をすべて削除し、必要なときに再構築する](./docs/adr/0006-destroy-environment-after-verification.md)
 
 ## Security
 
@@ -137,7 +138,7 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 
 東京リージョンの2026年12月時点の単価をもとにした概算で、通信量に応じた料金と税は含まない。
 
-| リソース | 動かし続けた場合（月） | 使わないとき |
+| リソース | 動かし続けた場合（月） | 残したまま費用を抑える場合 |
 | --- | --- | --- |
 | EC2（t3.small、gp3 20GB） | 約22ドル | 停止する。ストレージの約2ドルが残る |
 | RDS（db.t4g.micro、gp3 20GB） | 約21ドル | 停止する。ストレージの約3ドルが残る |
@@ -145,10 +146,12 @@ VPC、Subnet、Route Table、Security Group、ALB、EC2、RDSなどの基本要�
 | NAT Gateway（Elastic IPを含む） | 約49ドル | 削除する |
 | Hosted Zone、Secrets Manager | 約1ドル | 残す |
 
-すべて動かし続けると月に約118ドルかかる。使わないときに停止・削除すれば、約6ドルまで下がる。
+すべて動かし続けると月に約118ドルかかる。右の列のように停止・削除すれば、約6ドルまで下がる。
+
+現在は環境を使う予定がないため、Terraform stateを置くS3 bucketだけを残し、ほかはすべて削除している。費用はほぼかからない（[ADR-0006](./docs/adr/0006-destroy-environment-after-verification.md)）。
 
 - NAT Gatewayは、EC2で作業するときだけ `enable_nat` で作成する。Railsの応答には使わないため、公開中も不要である
-- ALBは停止できないため、公開するときだけ `enable_alb` で作成する。証明書とHosted Zoneは残すので、DNSの登録をやり直す必要はない
+- ALBは停止できないため、公開するときだけ `enable_alb` で作成する。証明書とHosted Zoneを残しておけば、再び公開するときにDNSの登録をやり直す必要はない
 - AWS Budgetsで月30ドルの予算を設定している
 
 ## Running and Deployment
