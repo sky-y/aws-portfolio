@@ -6,7 +6,7 @@
   "scripts": {
     "lint:md": "markdownlint-cli2",
     "lint:text": "node scripts/textlint.mjs",
-    "lint:docs": "npm run lint:markdown && npm run lint:text"
+    "lint:docs": "npm run lint:md && npm run lint:text"
   },
   "repository": {
     "type": "git",

@@ -26,15 +26,15 @@ Do not treat this skill as an independent source of architectural decisions.
 
 When maintaining documentation:
 
-* Preserve established project decisions.
-* Keep unresolved matters unresolved unless the task explicitly resolves them.
-* Distinguish implementation, decisions, plans, unresolved issues, and
+- Preserve established project decisions.
+- Keep unresolved matters unresolved unless the task explicitly resolves them.
+- Distinguish implementation, decisions, plans, unresolved issues, and
   suggestions.
-* Do not invent rationale, requirements, or implementation details.
-* Do not add generic best practices merely to make a document appear complete.
-* Prefer accurate, project-specific documentation over polished but generic
+- Do not invent rationale, requirements, or implementation details.
+- Do not add generic best practices merely to make a document appear complete.
+- Prefer accurate, project-specific documentation over polished but generic
   prose.
-* Keep the documentation understandable and explainable by the project owner.
+- Keep the documentation understandable and explainable by the project owner.
 
 During development, Japanese documentation is the source of truth.
 
@@ -78,11 +78,11 @@ Determine what kind of information belongs in the target document.
 
 Use these default responsibilities:
 
-* `README.md`: project overview, usage, current status, and entry points.
-* `docs/roadmap.md`: project scope, learning objectives, planned progression,
+- `README.md`: project overview, usage, current status, and entry points.
+- `docs/roadmap.md`: project scope, learning objectives, planned progression,
   deliverables, and exit criteria.
-* `docs/adr/`: significant architectural decisions and their rationale.
-* Source-code comments: non-obvious implementation constraints, intent,
+- `docs/adr/`: significant architectural decisions and their rationale.
+- Source-code comments: non-obvious implementation constraints, intent,
   trade-offs, or behavior.
 
 Do not duplicate detailed architectural rationale across multiple documents.
@@ -95,12 +95,12 @@ constrain the change.
 
 Depending on the task, this may include:
 
-* `README.md`
-* `docs/roadmap.md`
-* relevant files under `docs/adr/`
-* `CLAUDE.md`
-* relevant source code or configuration
-* existing explicit TODOs
+- `README.md`
+- `docs/roadmap.md`
+- relevant files under `docs/adr/`
+- `CLAUDE.md`
+- relevant source code or configuration
+- existing explicit TODOs
 
 Do not search unrelated files merely to make the documentation broader.
 
@@ -109,11 +109,11 @@ Do not search unrelated files merely to make the documentation broader.
 For important architectural or project statements, determine which category
 they belong to:
 
-* **Current implementation** — verified in the repository.
-* **Established decision** — explicitly decided and documented.
-* **Planned change** — intended for future development.
-* **Unresolved issue** — not yet decided.
-* **Agent suggestion** — a proposal only.
+- **Current implementation** — verified in the repository.
+- **Established decision** — explicitly decided and documented.
+- **Planned change** — intended for future development.
+- **Unresolved issue** — not yet decided.
+- **Agent suggestion** — a proposal only.
 
 Do not blur these categories in the resulting documentation.
 
@@ -121,10 +121,10 @@ Do not blur these categories in the resulting documentation.
 
 Preserve explicit:
 
-* `TODO`
-* unresolved
-* provisional
-* undecided
+- `TODO`
+- unresolved
+- provisional
+- undecided
 
 items unless the task explicitly resolves them.
 
@@ -145,20 +145,20 @@ Write the minimum content necessary to accurately fulfill the document's role.
 
 Prefer:
 
-* direct explanations;
-* project-specific statements;
-* explicit scope boundaries;
-* clear distinctions between current and future states;
-* canonical technical terminology.
+- direct explanations;
+- project-specific statements;
+- explicit scope boundaries;
+- clear distinctions between current and future states;
+- canonical technical terminology.
 
 Avoid:
 
-* generic introductions that add no project-specific information;
-* unexplored alternatives presented as evaluated trade-offs;
-* speculative implementation details;
-* technologies that are not actually planned;
-* excessive lists added only for apparent completeness;
-* claims the project owner cannot reasonably explain.
+- generic introductions that add no project-specific information;
+- unexplored alternatives presented as evaluated trade-offs;
+- speculative implementation details;
+- technologies that are not actually planned;
+- excessive lists added only for apparent completeness;
+- claims the project owner cannot reasonably explain.
 
 ### 7. Handle ADRs Carefully
 
@@ -168,9 +168,9 @@ Do not rewrite an accepted ADR merely because the architecture has changed.
 
 When a previous decision is superseded, prefer a new ADR that:
 
-* records the new context and decision;
-* references the previous ADR;
-* explains the consequences of the change.
+- records the new context and decision;
+- references the previous ADR;
+- explains the consequences of the change.
 
 Do not change an ADR's status unless the user explicitly decides to do so.
 
@@ -217,9 +217,9 @@ Do not invent script names.
 
 Typical checks may include:
 
-* markdownlint;
-* textlint;
-* link or documentation-specific checks configured by the repository.
+- markdownlint;
+- textlint;
+- link or documentation-specific checks configured by the repository.
 
 Only run checks applicable to the changed files.
 
@@ -232,10 +232,10 @@ When reporting a substantial documentation change, keep the summary concise.
 
 Include:
 
-* what documentation was changed;
-* any important consistency issue found;
-* unresolved TODOs intentionally preserved;
-* verification performed and its result.
+- what documentation was changed;
+- any important consistency issue found;
+- unresolved TODOs intentionally preserved;
+- verification performed and its result.
 
 Do not present unchanged proposals as newly accepted decisions.
 
@@ -243,13 +243,13 @@ Do not present unchanged proposals as newly accepted decisions.
 
 This skill does not authorize the agent to:
 
-* decide architecture on behalf of the project owner;
-* change project policy;
-* resolve open design questions;
-* change ADR status;
-* add English translations;
-* broaden project scope;
-* modify implementation solely to make it match documentation.
+- decide architecture on behalf of the project owner;
+- change project policy;
+- resolve open design questions;
+- change ADR status;
+- add English translations;
+- broaden project scope;
+- modify implementation solely to make it match documentation.
 
 If documentation reveals a genuine inconsistency that requires a project
 decision, surface the inconsistency instead of silently choosing a resolution.
