@@ -165,9 +165,22 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/up
 journalctl -u aws-portfolio -n 50 --no-pager
 ```
 
+## 7. 公開（手元のPC）
+
+ALBを作成し、NAT Gatewayを削除する。`enable_nat` を付けないため、1回のapplyで両方が行われる。
+
+```bash
+terraform apply -var enable_alb=true
+curl -sSI https://aws-portfolio.solarsolfa.net/up | head -1
+```
+
+`HTTP/2 200` が返れば、Internetからアクセスできる。
+
+deploy済みの環境を再び公開するときは、手順1のうちEC2とRDSの起動だけを行い、この手順に進む。
+
 ## 作業後の停止（手元のPC）
 
-`terraform apply` は変数を付けずに実行し、NAT Gatewayを削除する。
+変数を付けずにapplyし、NAT GatewayとALBを削除する。ALBは停止できないため、公開しない間は削除しておく。
 
 ```bash
 terraform apply
