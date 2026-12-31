@@ -3,3 +3,9 @@ variable "enable_nat" {
   type        = bool
   default     = false
 }
+
+variable "enable_alb" {
+  description = "ALBを作成し、アプリをInternetに公開するか"
+  type        = bool
+  default     = false
+}

@@ -6,13 +6,15 @@ resource "aws_route53_zone" "main" {
 
 # ALBのIPアドレスは変わるため、AliasレコードでALB自体を指す
 resource "aws_route53_record" "app" {
+  count = var.enable_alb ? 1 : 0
+
   zone_id = aws_route53_zone.main.zone_id
   name    = aws_route53_zone.main.name
   type    = "A"
 
   alias {
-    name                   = aws_lb.main.dns_name
-    zone_id                = aws_lb.main.zone_id
+    name                   = aws_lb.main[0].dns_name
+    zone_id                = aws_lb.main[0].zone_id
     evaluate_target_health = false
   }
 }
